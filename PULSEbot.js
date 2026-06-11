@@ -17,19 +17,47 @@ bot.command("start", async (ctx) => {
     );
 });
 
-// Обработка получения контакта
+// Обработка отправки контакта
 bot.on("message:contact", async (ctx) => {
     const phoneNumber = ctx.message.contact.phone_number;
     const firstName = ctx.message.contact.first_name;
-    const userId = ctx.message.contact.user_id;
+    const username = ctx.from.username ? `@${ctx.from.username}` : "—";
+    
+    // Генерируем ID клиента (берём последние 6 цифр его Telegram ID)
+    const accountID = "PLS-" + ctx.from.id.toString().slice(-6); 
+    
+    // Форматируем текущую дату и время
+    const regDate = new Date().toLocaleDateString("ru-RU", {
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit"
+    });
 
-    // Выводим в консоль данные (в будущем здесь будет запись в базу данных)
-    console.log(`НОВЫЙ КЛИЕНТ: ${firstName} | Тел: ${phoneNumber} | ID: ${userId}`);
+    // Упаковываем данные (они полетят в Google Apps Script)
+    const newClient = {
+        id: accountID,
+        name: firstName,
+        phone: phoneNumber,
+        telegram: username,
+        date: regDate
+    };
 
-    // Убираем кнопку запроса телефона
+    // ВЫЗЫВАЕМ ФУНКЦИЮ ОТПРАВКИ (передаем туда нашего клиента)
+    await saveClientToGoogleSheets(newClient);
+
+    // Красивый ответ пользователю в Telegram
     await ctx.reply(
-        `🎉 Регистрация успешно завершена!\n\nТвой номер телефона **${phoneNumber}** подтвержден.\n\nПокажи это сообщение на рецепции клуба, чтобы активировать свой первый визит!`,
-        { reply_markup: { remove_keyboard: true }, parse_mode: "Markdown" }
+        `💳 **ЛИЧНЫЙ КАБИНЕТ СОЗДАН**\n\n` +
+        `Добро пожаловать в клуб, ${firstName}! Твоя учетная запись успешно активирована.\n\n` +
+        `📋 **Данные твоего профиля:**\n` +
+        `▪️ **ID клиента:** \`${accountID}\` (используй его на входе)\n` +
+        `▪️ **Статус:** Активен\n` +
+        `▪️ **Привязанный телефон:** ${phoneNumber}\n` +
+        `▪️ **Дата регистрации:** ${regDate}\n\n` +
+        `💪 Твой первый гостевой визит уже начислен! Просто покажи этот электронный билет администратору на рецепции.`,
+        { 
+            reply_markup: { remove_keyboard: true }, 
+            parse_mode: "Markdown" 
+        }
     );
 });
 
