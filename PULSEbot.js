@@ -1,9 +1,35 @@
 const { Bot, Keyboard } = require("grammy");
 
-// Вставь сюда Token, который тебе дал @BotFather
+// 1. НАСТРОЙКИ
 const BOT_TOKEN = "8960758222:AAGRB4WsUal89jvjS1sCy-nZuS7XT4MbQtc";
+// ВСТАВЬ СЮДА СВОЮ ССЫЛКУ ИЗ GOOGLE APPS SCRIPT (которую скопировал на этапе публикации)
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz8EGNvTRH9-6_BDnq2M0ZcZ-I9cON5hn_QITV5k_8QVsFk1GcpFLSKG57O1BpqWRsnWg/exec"; 
+
 const bot = new Bot(BOT_TOKEN);
 
+// 2. ФУНКЦИЯ ОТПРАВКИ ДАННЫХ В ТАБЛИЦУ
+async function saveClientToGoogleSheets(clientData) {
+    try {
+        const response = await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(clientData)
+        });
+        
+        const result = await response.json();
+        if (result.status === "success") {
+            console.log("Данные успешно улетели в Google Таблицу!");
+        } else {
+            console.error("Ошибка скрипта таблицы:", result.message);
+        }
+    } catch (error) {
+        console.error("Не удалось отправить запрос в Google:", error);
+    }
+}
+
+// 3. ЛОГИКА БОТА
 // Обработка команды /start
 bot.command("start", async (ctx) => {
     // Создаем специальную кнопку, которая запрашивает телефон
@@ -61,6 +87,6 @@ bot.on("message:contact", async (ctx) => {
     );
 });
 
-// Запуск бота
+// 4. ЗАПУСК
 bot.start();
 console.log("Бот успешно запущен и готов к регистрации пользователей!");
