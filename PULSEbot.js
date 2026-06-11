@@ -1,7 +1,9 @@
+// 1. НАСТРОЙКИ
 const { Bot, Keyboard } = require("grammy");
 
 // 1. НАСТРОЙКИ
-const BOT_TOKEN = "BOT_TOKEN";
+// Теперь бот безопасно берет токен из скрытых настроек сервера Render
+const BOT_TOKEN = process.env.BOT_TOKEN; 
 // ВСТАВЬ СЮДА СВОЮ ССЫЛКУ ИЗ GOOGLE APPS SCRIPT (которую скопировал на этапе публикации)
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz8EGNvTRH9-6_BDnq2M0ZcZ-I9cON5hn_QITV5k_8QVsFk1GcpFLSKG57O1BpqWRsnWg/exec"; 
 
